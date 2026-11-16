@@ -4,7 +4,7 @@ local UPDATE_INTERVAL = 0.5
 
 local f = CreateFrame("Frame", "FpsPingFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 f:SetSize(70, 36)
-f:SetFrameStrata("HIGH")
+f:SetFrameStrata("LOW") -- below bags and other windows (MEDIUM and up)
 f:SetClampedToScreen(true)
 f:SetMovable(true)
 f:EnableMouse(true)
