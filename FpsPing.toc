@@ -1,8 +1,12 @@
 ## Interface: 16001, 11601
 ## Title: FpsPing
-## Notes: Small movable box showing FPS and latency (ms)
+## Notes: Small movable box showing FPS and latency (ms), plus a Titan Panel / LibDataBroker plugin
 ## Author: tigertom00
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: FpsPingDB
+
+libs\LibStub.lua
+libs\CallbackHandler-1.0.lua
+libs\LibDataBroker-1.1.lua
 
 FpsPing.lua

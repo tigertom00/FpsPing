@@ -23,6 +23,11 @@ fpsText:SetPoint("TOP", 0, -5)
 local msText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 msText:SetPoint("BOTTOM", 0, 5)
 
+local function SetBoxShown(show)
+    f:SetShown(show)
+    if FpsPingDB then FpsPingDB.hidden = not show end
+end
+
 local function FpsColor(fps)
     if fps >= 60 then return "|cff00ff00" elseif fps >= 30 then return "|cffffff00" end
     return "|cffff0000"
@@ -33,16 +38,42 @@ local function MsColor(ms)
     return "|cffff0000"
 end
 
+-- LibDataBroker data source: Titan Panel (and other LDB displays) show this as a plugin
+local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
+local broker = LDB and LDB:NewDataObject("FpsPing", {
+    type = "data source",
+    label = "FpsPing",
+    text = "",
+    icon = "Interface\\Icons\\INV_Misc_PocketWatch_01",
+    OnTooltipShow = function(tt)
+        local _, _, home, world = GetNetStats()
+        tt:AddLine("FpsPing")
+        tt:AddDoubleLine("Framerate:", FpsColor(floor(GetFramerate() + 0.5)) .. floor(GetFramerate() + 0.5) .. "|r fps", 1, 1, 1)
+        tt:AddDoubleLine("Home latency:", MsColor(home or 0) .. (home or 0) .. "|r ms", 1, 1, 1)
+        tt:AddDoubleLine("World latency:", MsColor(world or 0) .. (world or 0) .. "|r ms", 1, 1, 1)
+        tt:AddLine(" ")
+        tt:AddLine("|cffaaaaaaClick to show/hide the floating box|r")
+    end,
+    OnClick = function()
+        SetBoxShown(not f:IsShown())
+    end,
+})
+
 local function Update()
     local fps = floor(GetFramerate() + 0.5)
     local _, _, home, world = GetNetStats()
     local ms = (world and world > 0) and world or home or 0
-    fpsText:SetText(FpsColor(fps) .. fps .. "|r fps")
-    msText:SetText(MsColor(ms) .. ms .. "|r ms")
+    local fpsStr = FpsColor(fps) .. fps .. "|r fps"
+    local msStr = MsColor(ms) .. ms .. "|r ms"
+    fpsText:SetText(fpsStr)
+    msText:SetText(msStr)
+    if broker then broker.text = fpsStr .. "  " .. msStr end
 end
 
+-- Separate driver frame so updates keep running while the box is hidden
+local ticker = CreateFrame("Frame")
 local elapsed = 0
-f:SetScript("OnUpdate", function(_, dt)
+ticker:SetScript("OnUpdate", function(_, dt)
     elapsed = elapsed + dt
     if elapsed >= UPDATE_INTERVAL then
         elapsed = 0
@@ -74,6 +105,7 @@ f:SetScript("OnEvent", function(self, event, name)
     else
         self:SetPoint("CENTER", UIParent, "CENTER", 0, 200)
     end
+    self:SetShown(not FpsPingDB.hidden)
     Update()
 end)
 
@@ -92,9 +124,9 @@ SlashCmdList.FPSPING = function(msg)
         SavePosition()
         print("FpsPing: position reset")
     elseif msg == "hide" then
-        f:Hide()
+        SetBoxShown(false)
     elseif msg == "show" then
-        f:Show()
+        SetBoxShown(true)
     else
         print("FpsPing: /fpsping lock | unlock | reset | show | hide")
     end
