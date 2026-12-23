@@ -8,13 +8,10 @@ FpsPing also registers a LibDataBroker data source, so it shows up as a plugin i
 
 ## Installation
 
-Drop the `FpsPing` folder into:
+- **With [WowUp](https://wowup.io):** choose **Get Addons**, then **Install from URL**, and paste `https://github.com/tigertom00/FpsPing`. WowUp then keeps it up to date.
+- **By hand:** download the zip of the [latest release](https://github.com/tigertom00/FpsPing/releases/latest) and unpack it in `World of Warcraft/_forever_/Interface/AddOns/`.
 
-```
-World of Warcraft/_forever_/Interface/AddOns/
-```
-
-Then `/reload` or relaunch the client.
+Restart the game if it's running, as it only finds new addons when it starts.
 
 ## Commands
 
